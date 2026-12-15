@@ -290,12 +290,12 @@ function compute(){
     multiU:0,moverU:0,activeU:0,paths:new Map(),
     seg:Array.from({length:7},()=>({u:0,tx:0,rev:0,lt:0,gap:0,gapN:0,first:1e9,last:-1,bus:0,buRev:Z(5)})),
     coh:{u:Z(6*NM),act:Z(6*NM*NM),actB:Z(6*NM*NM),tx:Z(6*NM*NM),rev:Z(6*NM*NM),rb:Z(6*NM)},cohN:{u:Z(6*NM),act:Z(6*NM*NM),actB:Z(6*NM*NM),tx:Z(6*NM*NM),rev:Z(6*NM*NM)},nd:{el:Z(30),rev:Z(30)},
-    plat:{u:0},top:[],mk:{rev:Z(6),nRev:Z(6),nU:Z(6)},rr:{el:new Float64Array((MAXD+1)*7),rp:new Float64Array((MAXD+1)*7),gs:new Float64Array(MAXD+1),gn:new Float64Array(MAXD+1),gmn:new Int32Array(MAXD+1).fill(1e9),gmx:new Int32Array(MAXD+1).fill(-1)}};
+    plat:{u:0},top:[],mk:{rev:Z(6),nRev:Z(6),nU:Z(6)},MB:{u:Z(5*NM),tx:Z(5*NM),rev:Z(5*NM),hv:Z(5*NM),nU:Z(5*NM),ft:Z(5*NM),nTx:Z(5*NM),nRev:Z(5*NM),nHv:Z(5*NM),m0:Z(5*NM),m1:Z(5*NM),nLtv:Z(5*NM),rU:Z(5*NM),rTx:Z(5*NM),rRev:Z(5*NM),rHv:Z(5*NM)},winB:W.map(()=>({nw:0,users:0,tx:0,rev:0,newU:0,repU:0,newTx:0,repTx:0,newRev:0,repRev:0,hv:0,ltv:0,newLtv:0,repLtv:0})),rr:{el:new Float64Array((MAXD+1)*7),rp:new Float64Array((MAXD+1)*7),gs:new Float64Array(MAXD+1),gn:new Float64Array(MAXD+1),gmn:new Int32Array(MAXD+1).fill(1e9),gmx:new Int32Array(MAXD+1).fill(-1)}};
   const ND=[30,60,90,180,365];
   const iBuRev=Z(5),iBuTx=Z(5),wr=Z(NWS),wt=Z(NWS);
   const heapU=[],heapV=[],TOPN=300;
   const pushTop=(u,v)=>{if(heapU.length<TOPN){heapU.push(u);heapV.push(v);let i=heapV.length-1;while(i>0){const p=(i-1)>>1;if(heapV[p]<=heapV[i])break;[heapV[p],heapV[i]]=[heapV[i],heapV[p]];[heapU[p],heapU[i]]=[heapU[i],heapU[p]];i=p}}else if(v>heapV[0]){heapV[0]=v;heapU[0]=u;let i=0;for(;;){const l=2*i+1,r=l+1;let s=i;if(l<TOPN&&heapV[l]<heapV[s])s=l;if(r<TOPN&&heapV[r]<heapV[s])s=r;if(s===i)break;[heapV[s],heapV[i]]=[heapV[i],heapV[s]];[heapU[s],heapU[i]]=[heapU[i],heapU[s]];i=s}}};
-  const M=R.m,C=R.coh,CN=R.cohN,NN=NM*NM,fmB=new Int16Array(5),laB=new Int16Array(5),lbB=new Int16Array(5),fdB=new Int32Array(5),MK=R.mk;
+  const M=R.m,C=R.coh,CN=R.cohN,NN=NM*NM,fmB=new Int16Array(5),laB=new Int16Array(5),lbB=new Int16Array(5),cmB=new Int16Array(5),mtB=Z(5),mrB=Z(5),latB=new Uint8Array(5),wtB=Z(NWS),wrB=Z(NWS),gb=G.bu,MBX=R.MB,fB=(bb,pfm)=>{const cm=cmB[bb],k=bb*NM+cm,mt=mtB[bb],mr=mrB[bb],hv=mr>=thr;MBX.u[k]++;MBX.tx[k]+=mt;MBX.rev[k]+=mr;if(hv)MBX.hv[k]++;if(cm===fmB[bb]){MBX.nU[k]++;MBX.nTx[k]+=mt;MBX.nRev[k]+=mr;if(hv)MBX.nHv[k]++;if(mt>=2)MBX.m0[k]++;MBX.nLtv[k]+=iBuRev[bb];if(cm===pfm)MBX.ft[k]++}else{latB[bb]=1;MBX.rU[k]++;MBX.rTx[k]+=mt;MBX.rRev[k]+=mr;if(hv)MBX.rHv[k]++}};let wRB=0;fdB=new Int32Array(5),MK=R.mk;
   for(let u=0;u<NU;u++){
     const r0=US[u],e=US[u+1];
     let fd=-1,fm=-1,ft=-1,ld=-1,ldW=-1,ltRev=0,ltTx=0,incBu=0,pth='',nd=-1;
@@ -309,11 +309,13 @@ function compute(){
     if(fd<0)continue;
     const nb=pc(incBu);if(mov===1&&nb<2)continue;
     const fb=T2B[ft];
-    {const ci=fb*NM+fm,cp=5*NM+fm;C.u[ci]++;C.u[cp]++;CN.u[cp]++;fmB.fill(-1);laB.fill(-1);lbB.fill(-1);fdB.fill(-1);if(fd>=w0&&fd<=w1)MK.nU[5]++;if(ltTx>=2){C.rb[ci]++;C.rb[cp]++}let la=-1,lb=-1;
+    {const ci=fb*NM+fm,cp=5*NM+fm;C.u[ci]++;C.u[cp]++;CN.u[cp]++;fmB.fill(-1);laB.fill(-1);lbB.fill(-1);fdB.fill(-1);cmB.fill(-1);latB.fill(0);wtB.fill(0);wrB.fill(0);wRB=0;if(fd>=w0&&fd<=w1)MK.nU[5]++;if(ltTx>=2){C.rb[ci]++;C.rb[cp]++}let la=-1,lb=-1;
       for(let r=r0;r<e;r++){const f=FL[r];if((f&32)&&!incl)continue;const a=AMT[r],ag=MO[r]-fm,dd=DAY[r]-fd,x1=ci*NM+ag,x2=cp*NM+ag;
         C.rev[x1]+=a;C.rev[x2]+=a;C.tx[x1]++;C.tx[x2]++;if(ag!==la){C.act[x1]++;C.act[x2]++;CN.act[x2]++;la=ag}{const kb=BK(ag);if(kb!==lb){C.actB[ci*NM+kb]++;C.actB[cp*NM+kb]++;CN.actB[cp*NM+kb]++;lb=kb}}CN.rev[x2]+=a;CN.tx[x2]++;
-        {const bb=T2B[f&7],mm=MO[r],dy=DAY[r];if(fmB[bb]<0){fmB[bb]=mm;CN.u[bb*NM+mm]++}if(fdB[bb]<0){fdB[bb]=dy;if(dy>=w0&&dy<=w1)MK.nU[bb]++}if(dy>=w0&&dy<=w1){MK.rev[bb]+=a;MK.rev[5]+=a;if(fdB[bb]>=w0)MK.nRev[bb]+=a;if(fd>=w0)MK.nRev[5]+=a}const ab=mm-fmB[bb],xb=(bb*NM+fmB[bb])*NM+ab;CN.rev[xb]+=a;CN.tx[xb]++;if(laB[bb]!==ab){CN.act[xb]++;laB[bb]=ab}const kb2=BK(ab);if(lbB[bb]!==kb2){CN.actB[(bb*NM+fmB[bb])*NM+kb2]++;lbB[bb]=kb2}}
+        {const bb=T2B[f&7],mm=MO[r],dy=DAY[r];if(fmB[bb]<0){fmB[bb]=mm;CN.u[bb*NM+mm]++}if(fdB[bb]<0){fdB[bb]=dy;if(dy>=w0&&dy<=w1)MK.nU[bb]++}if(cmB[bb]!==mm){if(cmB[bb]>=0)fB(bb,fm);cmB[bb]=mm;mtB[bb]=0;mrB[bb]=0}mtB[bb]++;mrB[bb]+=a;if(bb===gb){for(let wi=0;wi<NWS;wi++)if(dy>=Ws[wi]&&dy<=We[wi]){wtB[wi]++;wrB[wi]+=a;if(mm!==fmB[bb])wRB|=1<<wi}}if(dy>=w0&&dy<=w1){MK.rev[bb]+=a;MK.rev[5]+=a;if(fdB[bb]>=w0)MK.nRev[bb]+=a;if(fd>=w0)MK.nRev[5]+=a}const ab=mm-fmB[bb],xb=(bb*NM+fmB[bb])*NM+ab;CN.rev[xb]+=a;CN.tx[xb]++;if(laB[bb]!==ab){CN.act[xb]++;laB[bb]=ab}const kb2=BK(ab);if(lbB[bb]!==kb2){CN.actB[(bb*NM+fmB[bb])*NM+kb2]++;lbB[bb]=kb2}}
         for(let i=0;i<5;i++)if(dd<ND[i]&&fd+ND[i]<=MAXD){R.nd.rev[i*6+fb]+=a;R.nd.rev[i*6+5]+=a}}
+      for(let bb=0;bb<5;bb++){if(cmB[bb]>=0)fB(bb,fm);if(latB[bb])MBX.m1[bb*NM+fmB[bb]]++}
+      if(gb>=0)for(let wi=0;wi<NWS;wi++)if(wtB[wi]>0){const X=R.winB[wi];X.users++;X.tx+=wtB[wi];X.rev+=wrB[wi];if(wrB[wi]>=thr)X.hv++;if((wRB>>wi)&1)X.repU++;if(fdB[gb]>=Ws[wi]&&fdB[gb]<=We[wi])X.nw++}
       for(let i=0;i<5;i++)if(fd+ND[i]<=MAXD){R.nd.el[i*6+fb]++;R.nd.el[i*6+5]++}}
     if(!((tm>>ft)&1))continue;
     if(fd>=w0&&fd<=w1){const pv=R.paths.get(pth)||[0,0];pv[0]++;pv[1]+=ltRev;R.paths.set(pth,pv)}
@@ -431,7 +433,7 @@ function spendM(m,key){
   return any?s:null;
 }
 function pExec(){
-  const [A,S,L,P]=R.win.map(winStats);const sm=R.sm;
+  const [A,S,L,P]=(G.bu>=0?R.winB:R.win).map(winStats);const sm=R.sm;
   const sl=`${mL[sm]}${R.full?'':` MTD (1–${R.k+1})`}`,ll=sm>0?`LMTD ${mL[sm-1]} (1–${Math.min(R.k+1,mE[sm-1]-mS[sm-1]+1)})`:'',pl=sm>0?mL[sm-1]:'';
   const line=(a,b,c='')=>`<span>${esc(a)} <b class="${c}">${esc(b)}</b></span>`;
   const K=(l,key,fmt)=>{const f=[];if(G.per){const q=pct(A[key],P[key]);f.push(line(`Prev ${G.per} Days`,`${fmt(P[key])}  ${arrow(q)}`,cls(q)));return `<div class="kpi"><div class="l">${esc(l)}</div><div class="v"${String(fmt(A[key])).length>11?' style="font-size:clamp(17px,1.35vw,21px)!important"':''}>${esc(fmt(A[key]))}</div><div class="f">${f.join('')}</div></div>`}if(G.m0!==G.m1)f.push(line(mL[sm],fmt(S[key])));if(sm>0){f.push(line(pl,`${fmt(P[key])}  ${arrow(pct(S[key],P[key]))}`,cls(pct(S[key],P[key]))))}
@@ -480,7 +482,7 @@ function pExec(){
    $('t_mk').innerHTML='<thead><tr><th>BU</th><th>Total Spend</th><th>Spend Share %</th><th>New User Spend</th><th>Repeat User Spend</th><th>Revenue</th><th>ROAS</th><th>New Users</th><th>CAC</th><th>New Revenue</th><th>New ROAS</th><th>Repeat Revenue</th><th>Repeat ROAS</th></tr></thead><tbody>'+rows.map(r=>tr(r)).join('')+(bs.length>1?tr(T,1):'')+'</tbody>';
    $('mkN').textContent=(G.per?'Spend For Partial Months Is Pro-Rated By Days. ':'')+'BU Rows: New Users = First Purchase In That BU During The Period; Revenue = That BU Only. All BU Row: Platform New Users And Total Revenue. Blank = Spend Or New/Repeat Split Not Available.';
 }
-  combo('c_exRev',R.m.rev,R.m.u,R.m.tx,['Revenue','Paying Users','Transactions']);
+  {const MV=mView();combo('c_exRev',MV.rev,MV.u,MV.tx,['Revenue','Paying Users','Transactions'])}
   combo('c_exNew',R.m.nRev,R.m.nU,R.m.nTx,['New User Revenue','New Users','New User Transactions']);
   const o=[0,1,2,3,4].sort((a,b)=>R.bu.rev[b]-R.bu.rev[a]);
   const BC=['--s1','--s2','--s3','--s4','--s5'];
@@ -491,10 +493,11 @@ function pExec(){
   const st2=(id,a1,a2,c1,c2)=>chart(id,{type:'bar',data:{labels:o.map(b=>BUS[b]),datasets:[ds('New',o.map(b=>a1[b]),css(c1),{borderColor:'#fff',borderWidth:{right:1.5},borderRadius:0}),ds('Repeat',o.map(b=>a2[b]),c2,{borderColor:'#fff',borderWidth:{right:1.5},borderRadius:0})]},options:opts(kk,{indexAxis:'y',onClick:(e,el)=>{if(el.length)setBu(o[el[0].index])},scales:{x:{stacked:true,grid:{color:css('--grid')},ticks:{color:css('--mute'),callback:kk.ax,maxTicksLimit:6}},y:{stacked:true,grid:{display:false},ticks:{color:css('--ink')}}}})});
   st2('c_exBuU',R.bu.nU,R.bu.rU,'--s3','#9fdcc8');st2('c_exBuT',R.bu.nTx,R.bu.rTx,'--s2','#f9c3a4');
 }
+const mView=()=>{if(G.bu<0)return R.m;const o={},b=G.bu;for(const k in R.MB)o[k]=R.MB[k].subarray(b*NM,(b+1)*NM);return o};
 function pMonth(){
-  const M=R.m,rows=[...Array(NM).keys()].map(m=>({m,sT:spendM(m,'t'),sN:spendM(m,'n'),sR:spendM(m,'r')}));
+  const M=mView(),rows=[...Array(NM).keys()].map(m=>({m,sT:spendM(m,'t'),sN:spendM(m,'n'),sR:spendM(m,'r')}));
   const H=(a,b)=>div(a*100,b),X=v=>v==null?'':v.toFixed(2)+'x',inc=(v,r)=>isInc(r.m)?'inc':'';
-  $('momH').textContent=`${G.bu>=0?BUS[G.bu]:'All BU'} (Platform New User)`;
+  $('momH').textContent=G.bu>=0?`${BUS[G.bu]} (Transactions In ${BUS[G.bu]} Only)`:'All BU';
   table('t_mom',[
     {h:'Month',v:r=>mL[r.m]},{h:'Users',v:r=>M.u[r.m],f:fmtN},{h:'Txn',v:r=>M.tx[r.m],f:fmtN},{h:'Revenue',v:r=>M.rev[r.m],f:fmtR},{h:'ROAS',v:r=>div(M.rev[r.m],r.sT),f:X},{h:'AOV',v:r=>div(M.rev[r.m],M.tx[r.m]),f:fmtR},{h:'ARPU',v:r=>div(M.rev[r.m],M.u[r.m]),f:fmtR},{h:'Purchase Frequency',v:r=>div(M.tx[r.m],M.u[r.m]),f:fmtF},{h:'High Value %',v:r=>H(M.hv[r.m],M.u[r.m]),f:v=>fmtPc(v)},
     {h:'New Users',v:r=>M.nU[r.m],f:fmtN},{h:'Platform New Users',v:r=>M.ft[r.m],f:fmtN},{h:'New Txn',v:r=>M.nTx[r.m],f:fmtN},{h:'New Revenue',v:r=>M.nRev[r.m],f:fmtR},{h:'New ROAS',v:r=>div(M.nRev[r.m],r.sN),f:X},{h:'New AOV',v:r=>div(M.nRev[r.m],M.nTx[r.m]),f:fmtR},{h:'New ARPU',v:r=>div(M.nRev[r.m],M.nU[r.m]),f:fmtR},{h:'New High Value %',v:r=>H(M.nHv[r.m],M.nU[r.m]),f:v=>fmtPc(v)},{h:'New Same Month Repeat (M0) %',v:r=>H(M.m0[r.m],M.nU[r.m]),f:v=>fmtPc(v)},{h:'New After Month Repeat (M1+) %',v:r=>H(M.m1[r.m],M.nU[r.m]),f:v=>fmtPc(v),c:inc},{h:'New User LTV',v:r=>div(M.nLtv[r.m],M.nU[r.m]),f:fmtR,c:inc},

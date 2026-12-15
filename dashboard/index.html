@@ -289,13 +289,13 @@ function compute(){
     pairU:Z(25),pairTr:Z(25),pairGap:Z(25),pairSrcRev:Z(25),pairDstRev:Z(25),pairSrcTx:Z(25),pairDstTx:Z(25),cross:Z(25),buEver:Z(5),sameU:Z(5),sameTr:Z(5),sameGap:Z(5),sameRev:Z(5),
     multiU:0,moverU:0,activeU:0,paths:new Map(),
     seg:Array.from({length:7},()=>({u:0,tx:0,rev:0,lt:0,gap:0,gapN:0,first:1e9,last:-1,bus:0,buRev:Z(5)})),
-    coh:{u:Z(6*NM),act:Z(6*NM*NM),tx:Z(6*NM*NM),rev:Z(6*NM*NM),rb:Z(6*NM)},cohN:{u:Z(6*NM),act:Z(6*NM*NM),tx:Z(6*NM*NM),rev:Z(6*NM*NM)},nd:{el:Z(30),rev:Z(30)},
+    coh:{u:Z(6*NM),act:Z(6*NM*NM),actB:Z(6*NM*NM),tx:Z(6*NM*NM),rev:Z(6*NM*NM),rb:Z(6*NM)},cohN:{u:Z(6*NM),act:Z(6*NM*NM),actB:Z(6*NM*NM),tx:Z(6*NM*NM),rev:Z(6*NM*NM)},nd:{el:Z(30),rev:Z(30)},
     plat:{u:0},top:[],mk:{rev:Z(6),nRev:Z(6),nU:Z(6)},rr:{el:new Float64Array((MAXD+1)*7),rp:new Float64Array((MAXD+1)*7),gs:new Float64Array(MAXD+1),gn:new Float64Array(MAXD+1),gmn:new Int32Array(MAXD+1).fill(1e9),gmx:new Int32Array(MAXD+1).fill(-1)}};
   const ND=[30,60,90,180,365];
   const iBuRev=Z(5),iBuTx=Z(5),wr=Z(NWS),wt=Z(NWS);
   const heapU=[],heapV=[],TOPN=300;
   const pushTop=(u,v)=>{if(heapU.length<TOPN){heapU.push(u);heapV.push(v);let i=heapV.length-1;while(i>0){const p=(i-1)>>1;if(heapV[p]<=heapV[i])break;[heapV[p],heapV[i]]=[heapV[i],heapV[p]];[heapU[p],heapU[i]]=[heapU[i],heapU[p]];i=p}}else if(v>heapV[0]){heapV[0]=v;heapU[0]=u;let i=0;for(;;){const l=2*i+1,r=l+1;let s=i;if(l<TOPN&&heapV[l]<heapV[s])s=l;if(r<TOPN&&heapV[r]<heapV[s])s=r;if(s===i)break;[heapV[s],heapV[i]]=[heapV[i],heapV[s]];[heapU[s],heapU[i]]=[heapU[i],heapU[s]];i=s}}};
-  const M=R.m,C=R.coh,CN=R.cohN,NN=NM*NM,fmB=new Int16Array(5),laB=new Int16Array(5),fdB=new Int32Array(5),MK=R.mk;
+  const M=R.m,C=R.coh,CN=R.cohN,NN=NM*NM,fmB=new Int16Array(5),laB=new Int16Array(5),lbB=new Int16Array(5),fdB=new Int32Array(5),MK=R.mk;
   for(let u=0;u<NU;u++){
     const r0=US[u],e=US[u+1];
     let fd=-1,fm=-1,ft=-1,ld=-1,ldW=-1,ltRev=0,ltTx=0,incBu=0,pth='',nd=-1;
@@ -309,10 +309,10 @@ function compute(){
     if(fd<0)continue;
     const nb=pc(incBu);if(mov===1&&nb<2)continue;
     const fb=T2B[ft];
-    {const ci=fb*NM+fm,cp=5*NM+fm;C.u[ci]++;C.u[cp]++;CN.u[cp]++;fmB.fill(-1);laB.fill(-1);fdB.fill(-1);if(fd>=w0&&fd<=w1)MK.nU[5]++;if(ltTx>=2){C.rb[ci]++;C.rb[cp]++}let la=-1;
+    {const ci=fb*NM+fm,cp=5*NM+fm;C.u[ci]++;C.u[cp]++;CN.u[cp]++;fmB.fill(-1);laB.fill(-1);lbB.fill(-1);fdB.fill(-1);if(fd>=w0&&fd<=w1)MK.nU[5]++;if(ltTx>=2){C.rb[ci]++;C.rb[cp]++}let la=-1,lb=-1;
       for(let r=r0;r<e;r++){const f=FL[r];if((f&32)&&!incl)continue;const a=AMT[r],ag=MO[r]-fm,dd=DAY[r]-fd,x1=ci*NM+ag,x2=cp*NM+ag;
-        C.rev[x1]+=a;C.rev[x2]+=a;C.tx[x1]++;C.tx[x2]++;if(ag!==la){C.act[x1]++;C.act[x2]++;CN.act[x2]++;la=ag}CN.rev[x2]+=a;CN.tx[x2]++;
-        {const bb=T2B[f&7],mm=MO[r],dy=DAY[r];if(fmB[bb]<0){fmB[bb]=mm;CN.u[bb*NM+mm]++}if(fdB[bb]<0){fdB[bb]=dy;if(dy>=w0&&dy<=w1)MK.nU[bb]++}if(dy>=w0&&dy<=w1){MK.rev[bb]+=a;MK.rev[5]+=a;if(fdB[bb]>=w0)MK.nRev[bb]+=a;if(fd>=w0)MK.nRev[5]+=a}const ab=mm-fmB[bb],xb=(bb*NM+fmB[bb])*NM+ab;CN.rev[xb]+=a;CN.tx[xb]++;if(laB[bb]!==ab){CN.act[xb]++;laB[bb]=ab}}
+        C.rev[x1]+=a;C.rev[x2]+=a;C.tx[x1]++;C.tx[x2]++;if(ag!==la){C.act[x1]++;C.act[x2]++;CN.act[x2]++;la=ag}{const kb=BK(ag);if(kb!==lb){C.actB[ci*NM+kb]++;C.actB[cp*NM+kb]++;CN.actB[cp*NM+kb]++;lb=kb}}CN.rev[x2]+=a;CN.tx[x2]++;
+        {const bb=T2B[f&7],mm=MO[r],dy=DAY[r];if(fmB[bb]<0){fmB[bb]=mm;CN.u[bb*NM+mm]++}if(fdB[bb]<0){fdB[bb]=dy;if(dy>=w0&&dy<=w1)MK.nU[bb]++}if(dy>=w0&&dy<=w1){MK.rev[bb]+=a;MK.rev[5]+=a;if(fdB[bb]>=w0)MK.nRev[bb]+=a;if(fd>=w0)MK.nRev[5]+=a}const ab=mm-fmB[bb],xb=(bb*NM+fmB[bb])*NM+ab;CN.rev[xb]+=a;CN.tx[xb]++;if(laB[bb]!==ab){CN.act[xb]++;laB[bb]=ab}const kb2=BK(ab);if(lbB[bb]!==kb2){CN.actB[(bb*NM+fmB[bb])*NM+kb2]++;lbB[bb]=kb2}}
         for(let i=0;i<5;i++)if(dd<ND[i]&&fd+ND[i]<=MAXD){R.nd.rev[i*6+fb]+=a;R.nd.rev[i*6+5]+=a}}
       for(let i=0;i<5;i++)if(fd+ND[i]<=MAXD){R.nd.el[i*6+fb]++;R.nd.el[i*6+5]++}}
     if(!((tm>>ft)&1))continue;
@@ -503,17 +503,19 @@ function pMonth(){
 let CB=5,CMET=0,LCB=5,LCMET=0,RRP=0;
 const CBL=['Puja','Chadhava','Chadhava+','Astro','E-commerce','Platform'],CBI=[1,3,4,0,2,5];
 const MS={};
+const BK=a=>a<=12?a:13+3*Math.floor((a-13)/3);
+const bkList=maxA=>{const L=[];for(let a=0;a<=Math.min(12,maxA);a++)L.push({s:a,e:a,h:'M'+a});for(let a=13;a+2<=maxA;a+=3)L.push({s:a,e:a+2,h:`M${a}–${a+2}`});return L};
 function cohPage(kind,id){
   const C=kind==='n'?R.cohN:R.coh,b=G.bu>=0?G.bu:5,st=MS[id]||(MS[id]=0);
   $(id+'H').textContent=b===5?'Platform':BUS[b];
   const MET=['Users','Txn','Revenue','User %','Txn %','Revenue %'];
   chips($(id+'Met'),MET,st,i=>{MS[id]=i;cohPage(kind,id)});
   const rows=[...Array(NM).keys()].filter(m=>C.u[b*NM+m]>0).map(m=>({m}));
-  const maxA=rows.length?NM-1-rows[0].m:0,ages=[];for(let x=0;x<=maxA;x++)ages.push(x);
-  const val=(m,a)=>{if(m+a>NM-1)return null;const x=(b*NM+m)*NM+a,x0=(b*NM+m)*NM;
-    switch(st){case 0:return C.act[x];case 1:return C.tx[x];case 2:return C.rev[x];case 3:return div(C.act[x]*100,C.u[b*NM+m]);case 4:return div(C.tx[x]*100,C.tx[x0]);default:return div(C.rev[x]*100,C.rev[x0])}};
+  const maxA=rows.length?NM-1-rows[0].m:0,ages=bkList(maxA);
+  const val=(m,g)=>{if(m+g.e>NM-1)return null;const x0=(b*NM+m)*NM,sm=A=>{let t=0;for(let a=g.s;a<=g.e;a++)t+=A[x0+a];return t},us=g.s===g.e?C.act[x0+g.s]:C.actB[x0+g.s];
+    switch(st){case 0:return us;case 1:return sm(C.tx);case 2:return sm(C.rev);case 3:return div(us*100,C.u[b*NM+m]);case 4:return div(sm(C.tx)*100,C.tx[x0]);default:return div(sm(C.rev)*100,C.rev[x0])}};
   const ff=v=>v==null?'':st>=3?v.toFixed(1)+'%':st===2?fmtR(v):fmtN(v);
-  const cols=[{h:'Cohort',v:r=>mL[r.m]},{h:'Cohort Users',v:r=>C.u[b*NM+r.m],f:fmtN},...ages.map(a=>({h:'M'+a,v:r=>val(r.m,a),f:ff,csv:v=>v==null?'':+(+v).toFixed(2)}))];
+  const cols=[{h:'Cohort',v:r=>mL[r.m]},{h:'Cohort Users',v:r=>C.u[b*NM+r.m],f:fmtN},...ages.map(g=>({h:g.h,v:r=>val(r.m,g),f:ff,csv:v=>v==null?'':+(+v).toFixed(2)}))];
   TB['t_'+id]=null;table('t_'+id,cols,rows,{sel:r=>inR(r.m)});
 }
 function ltvPage(kind,id){
@@ -524,11 +526,11 @@ function ltvPage(kind,id){
   const nsp=m=>{let s=0,any=false;for(const x of bus){if(SPT[x][m]==null)continue;if(SPN[x][m]==null)return null;s+=SPN[x][m];any=true}return any?s:null};
   const cum=(m,a)=>{const cu=C.u[b*NM+m];if(!cu||m+a>NM-1)return null;let c=0;for(let i=0;i<=a;i++)c+=C.rev[(b*NM+m)*NM+i];return c};
   const rows=[...Array(NM).keys()].filter(m=>C.u[b*NM+m]>0).map(m=>({m,cu:C.u[b*NM+m],sp:nsp(m)})).filter(r=>r.sp!=null);
-  const maxA=rows.length?NM-1-rows[0].m:0,AG=[];for(let a=0;a<=maxA;a++)AG.push(a);
+  const maxA=rows.length?NM-1-rows[0].m:0,AG=bkList(maxA).map(g=>({a:g.e,h:'M'+g.e}));
   const v=(r,a)=>{const l=cum(r.m,a);if(l==null)return null;return st===0?div(l,r.sp):l};
   const ff=x=>x==null?'':st===0?x.toFixed(2)+'x':fmtR(x);
   TB['t_'+id]=null;
-  table('t_'+id,[{h:'Cohort',v:r=>mL[r.m]},{h:'New Users',v:r=>r.cu,f:fmtN},{h:'New User Spend',v:r=>r.sp,f:fmtR},...AG.map(a=>({h:'M'+a,v:r=>v(r,a),f:ff,csv:x=>x==null?'':st===0?+x.toFixed(2):Math.round(x)}))],rows,{sel:r=>inR(r.m)});
+  table('t_'+id,[{h:'Cohort',v:r=>mL[r.m]},{h:'New Users',v:r=>r.cu,f:fmtN},{h:'New User Spend',v:r=>r.sp,f:fmtR},...AG.map(g=>({h:g.h,v:r=>v(r,g.a),f:ff,csv:x=>x==null?'':st===0?+x.toFixed(2):Math.round(x)}))],rows,{sel:r=>inR(r.m)});
 }
 
 function setBu(b){G.bu=G.bu===b?-1:b;CB=LCB=G.bu>=0?G.bu:5;if(G.tag>=0&&G.bu>=0&&T2B[G.tag]!==G.bu)G.tag=-1;syncF();run()}

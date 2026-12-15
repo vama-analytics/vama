@@ -139,6 +139,7 @@ table.cohT{border:none;border-collapse:separate;border-spacing:0}.cohT th,.cohT 
 }
 @media(min-width:601px){.tw{max-height:none!important;overflow-y:visible!important}.tw table.fit{width:100%}.tw table.fit th{font-size:.86em!important;white-space:normal;line-height:1.2}.tw table.fit td{font-size:1em!important}}
 .card,.kpi,.rrk div,.btn,.chip{box-shadow:none!important}.card{border-radius:10px;border-color:#e4ddf5}.kpi{border-radius:10px}.rrk div{border-radius:8px}.tabs{box-shadow:none}
+@media(min-width:601px){.tw,.tw.scroll{overflow:visible!important}.tw th{top:var(--thTop,49px)!important;z-index:5}.tw th:first-child{z-index:6}body.focus .tw th{top:0!important}}
 .jrT{border-collapse:separate;border-spacing:0}.jrT th,.jrT td{border:0;border-right:1px solid #ebe4fb;border-bottom:1px solid #ebe4fb}.jrT th{border-top:1.5px solid #d9ccfa}.jrT th:first-child,.jrT td:first-child{position:sticky;left:0;z-index:2;background:#fff;border-left:1.5px solid #d9ccfa;box-shadow:inset -2px 0 0 #d9ccfa}.jrT th:first-child{z-index:4;background:#f3edff}.jrT tbody tr:nth-child(even) td:first-child{background:#fcfaff}.jrT tr.all td:first-child{background:#f3edff}
 @media(min-width:1101px){.k5{grid-template-columns:repeat(7,minmax(0,1fr))!important}#rrK{grid-template-columns:repeat(10,minmax(0,1fr))}#rrK b{font-size:20px}#rrK span{font-size:11.5px}}
 @media(min-width:601px) and (max-width:1100px){.k5{grid-template-columns:repeat(4,minmax(0,1fr))!important}#rrK{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -440,8 +441,9 @@ const filtLbl=()=>`${periodLbl()} · ${G.bu>=0?BUS[G.bu]:'All BU'}`;
 
 function run(){$('status').textContent='Updating…';setTimeout(()=>{R=compute();$('status').textContent='';XP=0;renderPage()},20)}
 
+const setThTop=()=>{const t=document.querySelector('.tabs');document.documentElement.style.setProperty('--thTop',(t&&t.offsetParent?t.offsetHeight:0)+'px')};addEventListener('load',setThTop);addEventListener('resize',setThTop);
 let RZT=0;addEventListener('resize',()=>{clearTimeout(RZT);RZT=setTimeout(()=>{if(R)renderPage()},250)});
-function renderPage(){const f={exec:pExec,month:pMonth,coh:()=>cohPage('n','bc'),ltv:()=>ltvPage('n','bl'),pcoh:()=>cohPage('f','pc'),pltv:()=>ltvPage('f','pl')}[PAGE];try{f()}catch(err){console.error(err);$('status').textContent='Error: '+err.message}}
+function renderPage(){setThTop();const f={exec:pExec,month:pMonth,coh:()=>cohPage('n','bc'),ltv:()=>ltvPage('n','bl'),pcoh:()=>cohPage('f','pc'),pltv:()=>ltvPage('f','pl')}[PAGE];try{f()}catch(err){console.error(err);$('status').textContent='Error: '+err.message}}
 
 function winStats(X){return Object.assign({},X,{rw:X.users-X.nw,nOnly:X.users-X.repU,aov:div(X.rev,X.tx),arpu:div(X.rev,X.users),pf:div(X.tx,X.users),ltvA:div(X.ltv,X.users),newP:div(X.newU*100,X.users),repP:div(X.repU*100,X.users)})}
 

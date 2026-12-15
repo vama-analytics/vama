@@ -126,6 +126,17 @@ table.cohT{border:none;border-collapse:separate;border-spacing:0}.cohT th,.cohT 
 .srch input,.srch select{font:inherit;font-size:14px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
 .pager{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--mute);margin-top:8px}
 #t_mk{width:100%}#t_mk th{white-space:normal;line-height:1.25;padding:7px 6px;vertical-align:middle}#t_mk td{padding:7px 6px}#t_mk td:first-child{white-space:normal}.mkW{overflow-x:visible!important}@media(max-width:1250px){#mkK b{font-size:18px}#t_mk{font-size:12px}#t_mk th{font-size:11px}#t_mk th,#t_mk td{padding:6px 4px}}@media(max-width:900px){#t_mk{font-size:10.8px}#t_mk th{font-size:9.8px}#t_mk th,#t_mk td{padding:5px 3px}#mkK b{font-size:16px}}@media(max-width:600px){.mkW{overflow-x:auto!important}#t_mk{font-size:11px}#t_mk th{font-size:10px}#t_mk th,#t_mk td{padding:5px 3px}}
+@media(min-width:601px){
+.wrap{max-width:1840px}
+#t_mom,table.cohT{width:100%;font-size:11.5px}
+#t_mom th,table.cohT th{white-space:normal;line-height:1.2;font-size:10.5px;padding:6px 3px;vertical-align:middle}
+#t_mom td,table.cohT td{padding:5px 2px}#t_mom th{padding:6px 2px}
+@media(max-width:1440px){#t_mom{font-size:11px}#t_mom th{font-size:10px}}
+@media(max-width:1300px){#t_mom,table.cohT{font-size:10.4px}#t_mom th,table.cohT th{font-size:9.6px}#t_mom td,table.cohT td,#t_mom th,table.cohT th{padding-left:1px;padding-right:1px}}
+.cohT th:nth-child(1),.cohT td:nth-child(1){min-width:58px!important;max-width:58px!important;width:58px!important}
+.cohT th:nth-child(2),.cohT td:nth-child(2){left:58px!important;min-width:62px!important;max-width:62px!important;width:62px!important}
+#t_bl th:nth-child(3),#t_bl td:nth-child(3),#t_pl th:nth-child(3),#t_pl td:nth-child(3){left:120px!important;min-width:66px!important;max-width:66px!important;width:66px!important}
+}
 .jrT{border-collapse:separate;border-spacing:0}.jrT th,.jrT td{border:0;border-right:1px solid #ebe4fb;border-bottom:1px solid #ebe4fb}.jrT th{border-top:1.5px solid #d9ccfa}.jrT th:first-child,.jrT td:first-child{position:sticky;left:0;z-index:2;background:#fff;border-left:1.5px solid #d9ccfa;box-shadow:inset -2px 0 0 #d9ccfa}.jrT th:first-child{z-index:4;background:#f3edff}.jrT tbody tr:nth-child(even) td:first-child{background:#fcfaff}.jrT tr.all td:first-child{background:#f3edff}
 @media(min-width:1101px){.k5{grid-template-columns:repeat(7,minmax(0,1fr))!important}#rrK{grid-template-columns:repeat(10,minmax(0,1fr))}#rrK b{font-size:20px}#rrK span{font-size:11.5px}}
 @media(min-width:601px) and (max-width:1100px){.k5{grid-template-columns:repeat(4,minmax(0,1fr))!important}#rrK{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -242,6 +253,7 @@ const fmtR=v=>v==null||!isFinite(v)?'':(v<0?'−₹':'₹')+Math.round(Math.abs(
 const fmtS=v=>{if(v==null||!isFinite(v))return '';const a=Math.abs(v),s=v<0?'−₹':'₹';if(a>=1e7)return s+(a/1e7).toFixed(2)+' Cr';if(a>=1e5)return s+(a/1e5).toFixed(2)+' L';return s+Math.round(a).toLocaleString('en-IN')};
 const fmtAx=v=>{const a=Math.abs(v);if(a>=1e7)return '₹'+(v/1e7).toFixed(1)+'Cr';if(a>=1e5)return '₹'+(v/1e5).toFixed(0)+'L';if(a>=1e3)return '₹'+(v/1e3).toFixed(0)+'k';return '₹'+v};
 const fmtP=(v,d=1)=>{if(v==null||!isFinite(v))return '';const s=v.toFixed(d);return +s===0?(0).toFixed(d)+'%':(v>0?'+':'')+s+'%'};
+const fmtK=v=>{if(v==null||!isFinite(v))return '';const x=Math.abs(v),sg=v<0?'−₹':'₹';return x>=1e7?sg+(x/1e7).toFixed(2)+'Cr':x>=1e5?sg+(x/1e5).toFixed(1)+'L':fmtR(v)};
 const fmtPc=(v,d=1)=>v==null||!isFinite(v)?'':v.toFixed(d)+'%';
 const fmtF=v=>v==null||!isFinite(v)?'':v.toFixed(2);
 const pct=(a,b)=>b>0&&a!=null&&b!=null&&isFinite(a)?(a/b-1)*100:null;
@@ -500,9 +512,9 @@ function pMonth(){
   const H=(a,b)=>div(a*100,b),X=v=>v==null?'':v.toFixed(2)+'x',inc=(v,r)=>isInc(r.m)?'inc':'';
   $('momH').textContent=G.bu>=0?`${BUS[G.bu]} (Transactions In ${BUS[G.bu]} Only)`:'All BU';
   table('t_mom',[
-    {h:'Month',v:r=>mL[r.m]},{h:'Users',v:r=>M.u[r.m],f:fmtN},{h:'Txn',v:r=>M.tx[r.m],f:fmtN},{h:'Revenue',v:r=>M.rev[r.m],f:fmtR},{h:'ROAS',v:r=>div(M.rev[r.m],r.sT),f:X},{h:'AOV',v:r=>div(M.rev[r.m],M.tx[r.m]),f:fmtR},{h:'ARPU',v:r=>div(M.rev[r.m],M.u[r.m]),f:fmtR},{h:'Purchase Frequency',v:r=>div(M.tx[r.m],M.u[r.m]),f:fmtF},{h:'High Value %',v:r=>H(M.hv[r.m],M.u[r.m]),f:v=>fmtPc(v)},
-    {h:'New Users',v:r=>M.nU[r.m],f:fmtN},{h:'Platform New Users',v:r=>M.ft[r.m],f:fmtN},{h:'New Txn',v:r=>M.nTx[r.m],f:fmtN},{h:'New Revenue',v:r=>M.nRev[r.m],f:fmtR},{h:'New ROAS',v:r=>div(M.nRev[r.m],r.sN),f:X},{h:'New AOV',v:r=>div(M.nRev[r.m],M.nTx[r.m]),f:fmtR},{h:'New ARPU',v:r=>div(M.nRev[r.m],M.nU[r.m]),f:fmtR},{h:'New High Value %',v:r=>H(M.nHv[r.m],M.nU[r.m]),f:v=>fmtPc(v)},{h:'New Same Month Repeat (M0) %',v:r=>H(M.m0[r.m],M.nU[r.m]),f:v=>fmtPc(v)},{h:'New After Month Repeat (M1+) %',v:r=>H(M.m1[r.m],M.nU[r.m]),f:v=>fmtPc(v),c:inc},{h:'New User LTV',v:r=>div(M.nLtv[r.m],M.nU[r.m]),f:fmtR,c:inc},
-    {h:'Repeat Users',v:r=>M.rU[r.m],f:fmtN},{h:'Repeat Txn',v:r=>M.rTx[r.m],f:fmtN},{h:'Repeat Revenue',v:r=>M.rRev[r.m],f:fmtR},{h:'Repeat ROAS',v:r=>div(M.rRev[r.m],r.sR),f:X},{h:'Repeat AOV',v:r=>div(M.rRev[r.m],M.rTx[r.m]),f:fmtR},{h:'Repeat ARPU',v:r=>div(M.rRev[r.m],M.rU[r.m]),f:fmtR},{h:'Repeat Purchase Frequency',v:r=>div(M.rTx[r.m],M.rU[r.m]),f:fmtF},{h:'Repeat High Value %',v:r=>H(M.rHv[r.m],M.rU[r.m]),f:v=>fmtPc(v)}],rows,{sel:r=>inR(r.m)});
+    {h:'Month',v:r=>mL[r.m]},{h:'Users',v:r=>M.u[r.m],f:fmtN},{h:'Txn',v:r=>M.tx[r.m],f:fmtN},{h:'Revenue',v:r=>M.rev[r.m],f:fmtK},{h:'ROAS',v:r=>div(M.rev[r.m],r.sT),f:X},{h:'AOV',v:r=>div(M.rev[r.m],M.tx[r.m]),f:fmtR},{h:'ARPU',v:r=>div(M.rev[r.m],M.u[r.m]),f:fmtR},{h:'Purchase Frequency',v:r=>div(M.tx[r.m],M.u[r.m]),f:fmtF},{h:'High Value %',v:r=>H(M.hv[r.m],M.u[r.m]),f:v=>fmtPc(v)},
+    {h:'New Users',v:r=>M.nU[r.m],f:fmtN},{h:'Platform New Users',v:r=>M.ft[r.m],f:fmtN},{h:'New Txn',v:r=>M.nTx[r.m],f:fmtN},{h:'New Revenue',v:r=>M.nRev[r.m],f:fmtK},{h:'New ROAS',v:r=>div(M.nRev[r.m],r.sN),f:X},{h:'New AOV',v:r=>div(M.nRev[r.m],M.nTx[r.m]),f:fmtR},{h:'New ARPU',v:r=>div(M.nRev[r.m],M.nU[r.m]),f:fmtR},{h:'New High Value %',v:r=>H(M.nHv[r.m],M.nU[r.m]),f:v=>fmtPc(v)},{h:'New Same Month Repeat (M0) %',v:r=>H(M.m0[r.m],M.nU[r.m]),f:v=>fmtPc(v)},{h:'New After Month Repeat (M1+) %',v:r=>H(M.m1[r.m],M.nU[r.m]),f:v=>fmtPc(v),c:inc},{h:'New User LTV',v:r=>div(M.nLtv[r.m],M.nU[r.m]),f:fmtR,c:inc},
+    {h:'Repeat Users',v:r=>M.rU[r.m],f:fmtN},{h:'Repeat Txn',v:r=>M.rTx[r.m],f:fmtN},{h:'Repeat Revenue',v:r=>M.rRev[r.m],f:fmtK},{h:'Repeat ROAS',v:r=>div(M.rRev[r.m],r.sR),f:X},{h:'Repeat AOV',v:r=>div(M.rRev[r.m],M.rTx[r.m]),f:fmtR},{h:'Repeat ARPU',v:r=>div(M.rRev[r.m],M.rU[r.m]),f:fmtR},{h:'Repeat Purchase Frequency',v:r=>div(M.rTx[r.m],M.rU[r.m]),f:fmtF},{h:'Repeat High Value %',v:r=>H(M.rHv[r.m],M.rU[r.m]),f:v=>fmtPc(v)}],rows,{sel:r=>inR(r.m)});
 }
 let CB=5,CMET=0,LCB=5,LCMET=0,RRP=0;
 const CBL=['Puja','Chadhava','Chadhava+','Astro','E-commerce','Platform'],CBI=[1,3,4,0,2,5];
@@ -518,7 +530,7 @@ function cohPage(kind,id){
   const maxA=rows.length?NM-1-rows[0].m:0,ages=bkList(maxA);
   const val=(m,g)=>{if(m+g.e>NM-1)return null;const x0=(b*NM+m)*NM,sm=A=>{let t=0;for(let a=g.s;a<=g.e;a++)t+=A[x0+a];return t},us=g.s===g.e?C.act[x0+g.s]:C.actB[x0+g.s];
     switch(st){case 0:return us;case 1:return sm(C.tx);case 2:return sm(C.rev);case 3:return div(us*100,C.u[b*NM+m]);case 4:return div(sm(C.tx)*100,C.tx[x0]);default:return div(sm(C.rev)*100,C.rev[x0])}};
-  const ff=v=>v==null?'':st>=3?v.toFixed(1)+'%':st===2?fmtR(v):fmtN(v);
+  const ff=v=>v==null?'':st>=3?v.toFixed(1)+'%':st===2?fmtK(v):fmtN(v);
   const cols=[{h:'Cohort',v:r=>mL[r.m]},{h:'Cohort Users',v:r=>C.u[b*NM+r.m],f:fmtN},...ages.map(g=>({h:g.h,v:r=>val(r.m,g),f:ff,csv:v=>v==null?'':+(+v).toFixed(2)}))];
   TB['t_'+id]=null;table('t_'+id,cols,rows,{sel:r=>inR(r.m)});
 }
@@ -532,9 +544,9 @@ function ltvPage(kind,id){
   const rows=[...Array(NM).keys()].filter(m=>C.u[b*NM+m]>0).map(m=>({m,cu:C.u[b*NM+m],sp:nsp(m)})).filter(r=>r.sp!=null);
   const maxA=rows.length?NM-1-rows[0].m:0,AG=bkList(maxA).map(g=>({a:g.e,h:'M'+g.e}));
   const v=(r,a)=>{const l=cum(r.m,a);if(l==null)return null;return st===0?div(l,r.sp):l};
-  const ff=x=>x==null?'':st===0?x.toFixed(2)+'x':fmtR(x);
+  const ff=x=>x==null?'':st===0?x.toFixed(2)+'x':fmtK(x);
   TB['t_'+id]=null;
-  table('t_'+id,[{h:'Cohort',v:r=>mL[r.m]},{h:'New Users',v:r=>r.cu,f:fmtN},{h:'New User Spend',v:r=>r.sp,f:fmtR},...AG.map(g=>({h:g.h,v:r=>v(r,g.a),f:ff,csv:x=>x==null?'':st===0?+x.toFixed(2):Math.round(x)}))],rows,{sel:r=>inR(r.m)});
+  table('t_'+id,[{h:'Cohort',v:r=>mL[r.m]},{h:'New Users',v:r=>r.cu,f:fmtN},{h:'New User Spend',v:r=>r.sp,f:fmtK},...AG.map(g=>({h:g.h,v:r=>v(r,g.a),f:ff,csv:x=>x==null?'':st===0?+x.toFixed(2):Math.round(x)}))],rows,{sel:r=>inR(r.m)});
 }
 
 function setBu(b){G.bu=G.bu===b?-1:b;CB=LCB=G.bu>=0?G.bu:5;if(G.tag>=0&&G.bu>=0&&T2B[G.tag]!==G.bu)G.tag=-1;syncF();run()}

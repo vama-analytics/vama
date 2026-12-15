@@ -137,6 +137,7 @@ table.cohT{border:none;border-collapse:separate;border-spacing:0}.cohT th,.cohT 
 .cohT th:nth-child(2),.cohT td:nth-child(2){left:58px!important;min-width:62px!important;max-width:62px!important;width:62px!important}
 #t_bl th:nth-child(3),#t_bl td:nth-child(3),#t_pl th:nth-child(3),#t_pl td:nth-child(3){left:120px!important;min-width:66px!important;max-width:66px!important;width:66px!important}
 }
+@media(min-width:601px){.tw{max-height:none!important;overflow-y:visible!important}.tw table.fit{width:100%}.tw table.fit th{font-size:.86em!important;white-space:normal;line-height:1.2}.tw table.fit td{font-size:1em!important}}
 .jrT{border-collapse:separate;border-spacing:0}.jrT th,.jrT td{border:0;border-right:1px solid #ebe4fb;border-bottom:1px solid #ebe4fb}.jrT th{border-top:1.5px solid #d9ccfa}.jrT th:first-child,.jrT td:first-child{position:sticky;left:0;z-index:2;background:#fff;border-left:1.5px solid #d9ccfa;box-shadow:inset -2px 0 0 #d9ccfa}.jrT th:first-child{z-index:4;background:#f3edff}.jrT tbody tr:nth-child(even) td:first-child{background:#fcfaff}.jrT tr.all td:first-child{background:#f3edff}
 @media(min-width:1101px){.k5{grid-template-columns:repeat(7,minmax(0,1fr))!important}#rrK{grid-template-columns:repeat(10,minmax(0,1fr))}#rrK b{font-size:20px}#rrK span{font-size:11.5px}}
 @media(min-width:601px) and (max-width:1100px){.k5{grid-template-columns:repeat(4,minmax(0,1fr))!important}#rrK{grid-template-columns:repeat(5,minmax(0,1fr))}}
@@ -408,8 +409,10 @@ function table(id,cols,rows,o={}){
   const td=(c,r)=>{const v=c.v(r);const t=c.f?c.f(v,r):(v==null?'':v);const k=(c.c?c.c(v,r):'')||'';return `<td class="${k}${t===''?' na':''}${t===''?' blank':''}">${esc(t)}</td>`};
   $(id).innerHTML=`<thead><tr>${cols.map((c,i)=>`<th data-i="${i}" ${st.k===i?`aria-sort="${st.dir>0?'ascending':'descending'}"`:''}${c.t?` title="${esc(c.t)}"`:''}>${esc(c.h)}</th>`).join('')}</tr></thead><tbody>${rs.map((r,i)=>`<tr data-r="${rows.indexOf(r)}" class="${(o.sel&&o.sel(r))?'sel ':''}${o.click?'click':''}">${cols.map(c=>td(c,r)).join('')}</tr>`).join('')}</tbody>${o.foot?`<tfoot><tr>${cols.map(c=>td(c,o.foot)).join('')}</tr></tfoot>`:''}`;
   const tb=$(id);tb.querySelector('thead').onclick=e=>{const th=e.target.closest('th');if(!th)return;const i=+th.dataset.i;if(st.k===i)st.dir=-st.dir;else{st.k=i;let ty='number';try{ty=typeof cols[i].v(rows[0])}catch(e){}st.dir=ty==='string'?1:-1}table(id,cols,rows,o)};
+  fitT(tb);
   if(o.click)tb.querySelector('tbody').onclick=e=>{const tr=e.target.closest('tr');if(tr)o.click(rows[+tr.dataset.r])};
 }
+function fitT(t){if(!t)return;const c=t.closest('.tw');if(!c)return;if(innerWidth<601||!c.offsetParent){t.classList.remove('fit');t.style.fontSize='';return}t.classList.add('fit');let fs=13;t.style.fontSize=fs+'px';while(c.scrollWidth>c.clientWidth+1&&fs>7.6){fs-=0.2;t.style.fontSize=fs.toFixed(1)+'px'}}
 function csvOf(id){
   const t=TB[id];if(!t)return '';const q=v=>{const s=v==null?'':String(v);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
   const raw=(c,r)=>{const v=c.v(r);if(c.csv)return c.csv(v,r);if(typeof v==='number')return isFinite(v)?(Number.isInteger(v)?v:+v.toFixed(4)):'';return v==null?'':v};
@@ -436,6 +439,7 @@ const filtLbl=()=>`${periodLbl()} · ${G.bu>=0?BUS[G.bu]:'All BU'}`;
 
 function run(){$('status').textContent='Updating…';setTimeout(()=>{R=compute();$('status').textContent='';XP=0;renderPage()},20)}
 
+let RZT=0;addEventListener('resize',()=>{clearTimeout(RZT);RZT=setTimeout(()=>{if(R)renderPage()},250)});
 function renderPage(){const f={exec:pExec,month:pMonth,coh:()=>cohPage('n','bc'),ltv:()=>ltvPage('n','bl'),pcoh:()=>cohPage('f','pc'),pltv:()=>ltvPage('f','pl')}[PAGE];try{f()}catch(err){console.error(err);$('status').textContent='Error: '+err.message}}
 
 function winStats(X){return Object.assign({},X,{rw:X.users-X.nw,nOnly:X.users-X.repU,aov:div(X.rev,X.tx),arpu:div(X.rev,X.users),pf:div(X.tx,X.users),ltvA:div(X.ltv,X.users),newP:div(X.newU*100,X.users),repP:div(X.repU*100,X.users)})}
@@ -475,7 +479,7 @@ function pExec(){
    const hc=v=>{if(!v||!mx)return '';const a=0.08+0.5*v/mx;return ` style="background:rgba(124,58,237,${a.toFixed(3)})${a>0.4?';color:#fff':''}"`};
    const row=(nm,o,cls)=>`<tr${cls?` class="${cls}"`:''}><td>${nm}</td><td>${fmtN(o.u)}</td><td>${fmtN(o.x)}</td><td class="hx">${pc1(sh(o.x,o.u))}</td>`+OB.map(t=>{if(o.self===t)return '<td class="dg">—</td>';const v=o.u?o.to[t]/o.u:0;return `<td${cls?'':hc(v)} title="${fmtN(o.to[t])} Users">${o.u&&o.to[t]?pc1(v*100):''}</td>`}).join('')+`<td>${fmtR(o.u-o.x?o.rs/(o.u-o.x):null)}</td><td>${fmtR(o.x?o.rx/o.x:null)}</td></tr>`;
    const all={u:tot,x:xs,rs:rS,rx:rX,to:[0,1,2,3,4].map(t=>F.reduce((s,o)=>s+o.to[t],0)),self:-1};
-   $('t_jr').innerHTML=`<thead><tr><th>1st BU</th><th>New Users</th><th>Cross-Sell Users</th><th>Cross-Sell %</th>${OB.map(t=>`<th>→ ${BUS[t]}</th>`).join('')}<th>Avg Single BU</th><th>Avg Cross-Sell</th></tr></thead><tbody>`+OB.filter(f=>F[f].u).map(f=>row(BUS[f],Object.assign({self:f},F[f]))).join('')+row('All BU',all,'all')+'</tbody>';
+   $('t_jr').innerHTML=`<thead><tr><th>1st BU</th><th>New Users</th><th>Cross-Sell Users</th><th>Cross-Sell %</th>${OB.map(t=>`<th>→ ${BUS[t]}</th>`).join('')}<th>Avg Single BU</th><th>Avg Cross-Sell</th></tr></thead><tbody>`+OB.filter(f=>F[f].u).map(f=>row(BUS[f],Object.assign({self:f},F[f]))).join('')+row('All BU',all,'all')+'</tbody>';fitT($('t_jr'));
    J.sort((a,b)=>b[1]-a[1]);const top=J.slice(0,10),jl=top.map(([p])=>{const n=[...p].map(c=>BUS[+c]);return innerWidth<700?n.map((x,i)=>i<n.length-1?x+' →':x):n.join(' → ')});
    chart('c_jr',{type:'bar',data:{labels:jl,datasets:[ds('Users',top.map(t=>t[1]),top.map(([p])=>css(BUC[+p[1]])),{maxBarThickness:24,borderRadius:4})]},
     options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,animation:false,layout:{padding:{right:48}},plugins:{legend:{display:false},
@@ -492,7 +496,7 @@ function pExec(){
    $('mkH').textContent=`Marketing Metrics · ${periodLbl()}`;
    $('mkK').innerHTML=[['Total Spend',fmtR(T.t)],['New User Spend',fmtR(T.nw)],['Repeat User Spend',fmtR(T.rp)],['ROAS',fx(ro(T.rev,T.t))],['New ROAS',fx(ro(T.nRev,T.nw))],['Repeat ROAS',fx(ro(T.rRev,T.rp))],['CAC',fmtR(cac(T)),'Per New User']].map(([l,v,x],i)=>`<div${i>=3?' class="avg"':''}><span>${l}</span><b>${v}</b>${x?`<small>${x}</small>`:''}</div>`).join('');
    const fR=v=>{if(innerWidth>=1000||v==null||!isFinite(v))return fmtR(v);const x=Math.abs(v);return x>=1e7?'₹'+(v/1e7).toFixed(2)+' Cr':x>=1e5?'₹'+(v/1e5).toFixed(1)+' L':x>=1e3?'₹'+(v/1e3).toFixed(1)+'K':fmtR(v)};const tr=(r,c)=>{const a=ro(r.rev,r.t),n=ro(r.nRev,r.nw),p=ro(r.rRev,r.rp);return `<tr${c?' class="all"':''}><td>${r.n}</td><td>${fR(r.t)}</td><td>${T.t&&r.t!=null?(r.t*100/T.t).toFixed(1)+'%':''}</td><td>${fR(r.nw)}</td><td>${fR(r.rp)}</td><td>${fR(r.rev)}</td><td${c?'':rc(a)}>${fx(a)}</td><td>${fmtN(r.nU)}</td><td>${fmtR(cac(r))}</td><td>${fR(r.nRev)}</td><td${c?'':rc(n)}>${fx(n)}</td><td>${fR(r.rRev)}</td><td${c?'':rc(p)}>${fx(p)}</td></tr>`};
-   $('t_mk').innerHTML='<thead><tr><th>BU</th><th>Total Spend</th><th>Spend Share %</th><th>New User Spend</th><th>Repeat User Spend</th><th>Revenue</th><th>ROAS</th><th>New Users</th><th>CAC</th><th>New Revenue</th><th>New ROAS</th><th>Repeat Revenue</th><th>Repeat ROAS</th></tr></thead><tbody>'+rows.map(r=>tr(r)).join('')+(bs.length>1?tr(T,1):'')+'</tbody>';
+   $('t_mk').innerHTML='<thead><tr><th>BU</th><th>Total Spend</th><th>Spend Share %</th><th>New User Spend</th><th>Repeat User Spend</th><th>Revenue</th><th>ROAS</th><th>New Users</th><th>CAC</th><th>New Revenue</th><th>New ROAS</th><th>Repeat Revenue</th><th>Repeat ROAS</th></tr></thead><tbody>'+rows.map(r=>tr(r)).join('')+(bs.length>1?tr(T,1):'')+'</tbody>';fitT($('t_mk'));
    $('mkN').textContent=(G.per?'Spend For Partial Months Is Pro-Rated By Days. ':'')+'BU Rows: New Users = First Purchase In That BU During The Period; Revenue = That BU Only. All BU Row: Platform New Users And Total Revenue. Blank = Spend Or New/Repeat Split Not Available.';
 }
   {const MV=mView();combo('c_exRev',MV.rev,MV.u,MV.tx,['Revenue','Paying Users','Transactions'])}
